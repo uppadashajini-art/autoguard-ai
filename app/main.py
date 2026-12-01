@@ -3,11 +3,19 @@ import logging
 
 from fastapi import FastAPI, HTTPException
 
-from app.schemas import AnalysisRequest, AnalysisResponse
+from app.schemas import (
+    AnalysisRequest,
+    AnalysisResponse,
+    TechnologyComparisonRequest
+)
+
 from app.risk_engine import assess_criticality
-from app.ai_service import generate_analysis
-from app.schemas import TechnologyComparisonRequest
-from app.ai_service import generate_technology_comparison
+
+from app.ai_service import (
+    generate_analysis,
+    generate_technology_comparison
+)
+
 
 # Configure logging to display actual errors in the terminal
 logging.basicConfig(level=logging.INFO)
@@ -21,6 +29,7 @@ app = FastAPI(
 )
 
 
+# Home endpoint
 @app.get("/")
 def home():
     return {
@@ -30,6 +39,7 @@ def home():
     }
 
 
+# AI Risk Analysis endpoint
 @app.post("/analyze", response_model=AnalysisResponse)
 def analyze_task(request: AnalysisRequest):
 
@@ -65,30 +75,30 @@ def analyze_task(request: AnalysisRequest):
     except HTTPException:
         raise
 
-    except Exception as e:
-        # Print the actual error in the terminal
-        logger.exception("AI analysis failed: %s", e)
+    except Exception:
+        # Log actual error in terminal
+        logger.exception("AI analysis failed")
 
         raise HTTPException(
             status_code=503,
-            detail="AI analysis failed. Please try again later."
+            detail="Analysis service temporarily unavailable. Please try again."
         )
 
+
+# AI vs Quantum Technology Comparison endpoint
 @app.post("/compare-technology")
-def compare_technology(
-    request: TechnologyComparisonRequest
-):
+def compare_technology(request: TechnologyComparisonRequest):
 
     try:
-
-        result = generate_technology_comparison(
+        return generate_technology_comparison(
             request.task
         )
 
-        return result
-
     except Exception:
+        # Log actual error in terminal
+        logger.exception("Technology comparison failed")
+
         raise HTTPException(
             status_code=503,
-            detail="Technology comparison service unavailable"
+            detail="Comparison service temporarily unavailable. Please try again."
         )
