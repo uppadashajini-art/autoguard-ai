@@ -44,3 +44,43 @@ class AnalysisResponse(BaseModel):
     human_approval: bool
     automation_level: str
     recommendation: TaskAnalysis
+class TechnologyComparisonRequest(BaseModel):
+    task: str = Field(
+        min_length=5,
+        max_length=1000
+    )
+
+
+class ComparisonPoint(BaseModel):
+    dimension: str
+    ai: str
+    quantum: str
+    practical_verdict: str
+
+
+class CriticalityComparison(BaseModel):
+
+    feasibility: str
+
+    comparisons: list[ComparisonPoint] = Field(
+        min_length=5,
+        max_length=5
+    )
+
+    risks: list[str] = Field(
+        min_length=5,
+        max_length=5
+    )
+
+    recommendation: str
+
+
+class TechnologyComparisonResponse(BaseModel):
+
+    low_criticality: CriticalityComparison
+
+    medium_criticality: CriticalityComparison
+
+    high_criticality: CriticalityComparison
+
+    overall_conclusion: str

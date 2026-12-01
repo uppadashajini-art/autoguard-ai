@@ -6,7 +6,8 @@ from fastapi import FastAPI, HTTPException
 from app.schemas import AnalysisRequest, AnalysisResponse
 from app.risk_engine import assess_criticality
 from app.ai_service import generate_analysis
-
+from app.schemas import TechnologyComparisonRequest
+from app.ai_service import generate_technology_comparison
 
 # Configure logging to display actual errors in the terminal
 logging.basicConfig(level=logging.INFO)
@@ -71,4 +72,23 @@ def analyze_task(request: AnalysisRequest):
         raise HTTPException(
             status_code=503,
             detail="AI analysis failed. Please try again later."
+        )
+
+@app.post("/compare-technology")
+def compare_technology(
+    request: TechnologyComparisonRequest
+):
+
+    try:
+
+        result = generate_technology_comparison(
+            request.task
+        )
+
+        return result
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Technology comparison service unavailable"
         )

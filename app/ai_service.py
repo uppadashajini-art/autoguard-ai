@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.schemas import TaskAnalysis
-
+from app.schemas import TechnologyComparisonResponse
 
 # Load .env from the backend folder
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -109,5 +109,94 @@ def generate_analysis(task, domain, criticality):
         and len(result.mitigations) == 5
     ):
         raise ValueError("Invalid structured AI response")
+
+    return result
+def generate_technology_comparison(task):
+
+    model = get_ai_model()
+
+    structured_model = model.with_structured_output(
+        TechnologyComparisonResponse
+    )
+
+    prompt = f"""
+    You are an expert in Artificial Intelligence
+    and Quantum Computing.
+
+    Analyze the following task:
+
+    {task}
+
+    Compare AI and Quantum Computing across
+    three criticality levels.
+
+    CATEGORY 1: LOW CRITICALITY
+
+    Examples:
+    Text summarization, document classification,
+    simple scheduling and data organization.
+
+    CATEGORY 2: MEDIUM CRITICALITY
+
+    Examples:
+    Ecommerce recommendations, inventory
+    optimization, fraud detection and financial
+    forecasting.
+
+    CATEGORY 3: HIGH CRITICALITY
+
+    Examples:
+    Medical decision support, clinical data
+    analysis and safety-critical operations.
+
+    FOR EACH CATEGORY:
+
+    1. Explain automation feasibility.
+    2. Provide exactly FIVE comparison points.
+    3. Compare AI and Quantum Computing for each point.
+    4. Explain practical advantages and limitations.
+    5. Identify exactly FIVE risks.
+    6. Give a practical recommendation.
+
+    IMPORTANT TECHNICAL RULES:
+
+    - AI is currently more practical for most
+      everyday automation applications.
+    - Quantum computing is an emerging technology.
+    - Do not claim quantum computers are universally
+      faster than classical computers.
+    - Explain hardware noise and error correction.
+    - Explain that quantum advantage is problem-specific.
+    - Do not claim quantum computing replaces AI.
+    - High-criticality medical decisions must retain
+      qualified human supervision.
+    - Do not recommend quantum computing as a
+      replacement for validated clinical systems.
+
+    Distinguish current capabilities from future
+    research possibilities.
+
+    Return the result using the required schema.
+    """
+
+    result = structured_model.invoke(prompt)
+
+    categories = [
+        result.low_criticality,
+        result.medium_criticality,
+        result.high_criticality
+    ]
+
+    for category in categories:
+
+        if len(category.comparisons) != 5:
+            raise ValueError(
+                "Expected exactly five comparison points"
+            )
+
+        if len(category.risks) != 5:
+            raise ValueError(
+                "Expected exactly five risks"
+            )
 
     return result
