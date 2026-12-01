@@ -1,9 +1,17 @@
 
+import logging
+
 from fastapi import FastAPI, HTTPException
 
 from app.schemas import AnalysisRequest, AnalysisResponse
 from app.risk_engine import assess_criticality
 from app.ai_service import generate_analysis
+
+
+# Configure logging to display actual errors in the terminal
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 
 app = FastAPI(
     title="AutoGuard AI",
@@ -25,24 +33,27 @@ def home():
 def analyze_task(request: AnalysisRequest):
 
     try:
-
+        # Step 1: Assess task criticality
         result = assess_criticality(
             request.domain,
             request.task
         )
 
+        # Step 2: Validate technology
         if request.technology.lower() != "ai":
             raise HTTPException(
                 status_code=400,
                 detail="Only AI analysis is supported currently"
             )
 
+        # Step 3: Generate AI recommendation
         recommendation = generate_analysis(
             request.task,
             request.domain,
             result["criticality"]
         )
 
+        # Step 4: Return structured response
         return AnalysisResponse(
             criticality=result["criticality"],
             human_approval=result["human_approval"],
@@ -53,7 +64,10 @@ def analyze_task(request: AnalysisRequest):
     except HTTPException:
         raise
 
-    except Exception:
+    except Exception as e:
+        # Print the actual error in the terminal
+        logger.exception("AI analysis failed: %s", e)
+
         raise HTTPException(
             status_code=503,
             detail="AI analysis failed. Please try again later."

@@ -29,3 +29,22 @@ def test_general_task_is_low():
     )
 
     assert result["criticality"] == "LOW"
+
+def test_medical_task_is_high():
+    result = assess_criticality(
+        "medical",
+        "Analyze patient medical records"
+    )
+
+    assert result["criticality"] == "HIGH"
+    assert result["human_approval"] is True
+
+
+def test_healthcare_prescription_is_high():
+    result = assess_criticality(
+        "healthcare",
+        "Review patient prescription"
+    )
+
+    assert result["criticality"] == "HIGH"
+    assert result["human_approval"] is True

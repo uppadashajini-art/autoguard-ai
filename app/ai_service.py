@@ -1,26 +1,40 @@
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.schemas import TaskAnalysis
 
-load_dotenv()
+
+# Load .env from the backend folder
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 
 def get_ai_model():
+    """Initialize Google Gemini model."""
 
     api_key = os.getenv("GOOGLE_API_KEY")
 
     if not api_key:
-        raise RuntimeError("Gemini API key is missing")
+        raise ValueError(
+            "GOOGLE_API_KEY is missing. Check your .env file."
+        )
 
-    return ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+    model_name = os.getenv(
+        "GEMINI_MODEL",
+        "gemini-2.5-flash"
+    )
+
+    model = ChatGoogleGenerativeAI(
+        model=model_name,
         google_api_key=api_key,
         temperature=0.2
     )
+
+    return model
 
 
 def generate_analysis(task, domain, criticality):
@@ -31,43 +45,69 @@ def generate_analysis(task, domain, criticality):
         TaskAnalysis
     )
 
-    prompt = f"""
-    You are an expert AI automation risk advisor.
+    if criticality == "HIGH":
 
-    Analyze the following automation task.
+        safety_instructions = """
+        HIGH CRITICALITY MEDICAL SAFETY RULES:
+
+        1. AI must only support qualified medical professionals.
+        2. Never independently diagnose a patient.
+        3. Never prescribe or change medication.
+        4. Never independently recommend surgery or treatment.
+        5. Emergency decisions must be handled by qualified
+           healthcare professionals.
+        6. Protect patient confidentiality and medical data.
+        7. Clearly communicate uncertainty and limitations.
+        8. Human professionals retain final decision authority.
+
+        Discuss both the benefits and limitations of medical AI.
+        """
+
+    else:
+
+        safety_instructions = """
+        Follow appropriate automation safety practices.
+        Identify risks, biases, privacy concerns and safeguards.
+        """
+
+    prompt = f"""
+    You are an AI Automation Risk Advisor.
+
+    Analyze the following task:
 
     Task: {task}
     Domain: {domain}
     Criticality: {criticality}
 
-    Requirements:
+    {safety_instructions}
 
-    1. Explain automation feasibility.
-    2. Provide exactly five advantages.
-    3. Provide exactly five disadvantages.
-    4. Identify exactly five potential risks.
-    5. Provide exactly five mitigation strategies.
-    6. Explain the required human oversight.
+    Provide:
 
-    Be technically accurate and realistic.
+    1. Automation feasibility.
+    2. Exactly five advantages.
+    3. Exactly five disadvantages.
+    4. Exactly five potential risks.
+    5. Exactly five mitigation strategies.
+    6. Human oversight recommendations.
 
-    Do not invent statistics or legal requirements.
+    Be realistic, technically accurate and specific.
 
-    For high-risk medical tasks, provide decision support
-    only and require qualified medical supervision.
-
-    Return the result using the required structured schema.
+    Do not invent statistics or medical facts.
+    Return output matching the required schema.
     """
 
     result = structured_model.invoke(prompt)
 
-    # Enforce the requested number of points.
+    # Validate the structured response
+    if isinstance(result, dict):
+        result = TaskAnalysis.model_validate(result)
+
     if not (
         len(result.pros) == 5
         and len(result.cons) == 5
         and len(result.risks) == 5
         and len(result.mitigations) == 5
     ):
-        raise ValueError("AI returned an invalid number of points")
+        raise ValueError("Invalid structured AI response")
 
     return result

@@ -1,12 +1,14 @@
+
 def assess_criticality(domain, task):
-    domain = domain.lower()
-    task = task.lower()
+
+    domain = domain.lower().strip()
+    task = task.lower().strip()
 
     high_risk_domains = [
         "medical",
         "healthcare",
-        "banking",
-        "aviation"
+        "medicine",
+        "hospital"
     ]
 
     high_risk_keywords = [
@@ -14,24 +16,28 @@ def assess_criticality(domain, task):
         "prescription",
         "surgery",
         "treatment",
-        "emergency"
+        "emergency",
+        "patient medication",
+        "clinical decision"
     ]
 
-    if domain in high_risk_domains:
+    medium_risk_domains = [
+        "ecommerce",
+        "banking",
+        "finance"
+    ]
+
+    if (
+        domain in high_risk_domains
+        or any(word in task for word in high_risk_keywords)
+    ):
         return {
             "criticality": "HIGH",
             "human_approval": True,
-            "automation_level": "Decision support only"
+            "automation_level": "Human-supervised decision support"
         }
 
-    if any(word in task for word in high_risk_keywords):
-        return {
-            "criticality": "HIGH",
-            "human_approval": True,
-            "automation_level": "Decision support only"
-        }
-
-    if domain == "ecommerce":
+    if domain in medium_risk_domains:
         return {
             "criticality": "MEDIUM",
             "human_approval": True,
