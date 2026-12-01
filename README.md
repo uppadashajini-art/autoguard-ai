@@ -1,20 +1,20 @@
-# AutoGuard AI 🛡️
-
+# 🛡️ AutoGuard AI
 ### Intelligent Automation Risk Assessment
 
-AutoGuard AI is an AI-powered application that analyzes automation risks and compares Artificial Intelligence (AI) with Quantum Computing.
+AutoGuard AI is an intelligent automation risk assessment application that evaluates the risks of automating tasks across different domains. It identifies automation criticality, recommends human supervision, and compares Artificial Intelligence (AI) with Quantum Computing.
 
-## Features
+## 🚀 Features
 
-- Automation Risk Assessment
-- Criticality Classification (Low, Medium, High)
-- Human Approval Recommendations
-- AI vs Quantum Computing Comparison
-- AI-powered Analysis using Google Gemini
-- Fallback Analysis Support
-- Secure API Validation
+- **Automation Risk Assessment** – Analyze automation tasks across different domains.
+- **Criticality Classification** – Classify tasks as Low, Medium, or High risk.
+- **Human Approval Recommendations** – Identify when human supervision is required.
+- **AI vs Quantum Comparison** – Compare AI and Quantum Computing for automation tasks.
+- **Google Gemini Integration** – Generate AI-powered analysis.
+- **Fallback Analysis** – Provide analysis when AI services are unavailable.
+- **Input Validation** – Validate requests using Pydantic.
+- **Automated Testing** – Verify application functionality and security.
 
-## Technologies Used
+## 🛠️ Technologies Used
 
 - Python
 - FastAPI
@@ -22,8 +22,9 @@ AutoGuard AI is an AI-powered application that analyzes automation risks and com
 - LangChain
 - Pydantic
 - Pytest
+- HTTPX
 
-## Project Structure
+## 📂 Project Structure
 
 ```text
 autoguard-ai/
@@ -35,7 +36,6 @@ autoguard-ai/
     │   ├── fallback_service.py
     │   ├── risk_engine.py
     │   ├── schemas.py
-    │   │
     │   └── schemas/
     │       ├── __init__.py
     │       ├── analysis.py
@@ -52,8 +52,6 @@ autoguard-ai/
     │   ├── test_risk_engine.py
     │   └── test_security.py
     │
-    ├── .coverage
-    ├── .env
     ├── .env.example
     ├── .gitignore
     ├── pytest.ini
@@ -63,39 +61,43 @@ autoguard-ai/
     └── README.md
 ```
 
-## Installation and Setup
+## ⚙️ Installation and Setup
 
-### Step 1: Open the Backend Folder
+### Step 1: Clone the Repository
 
 ```bash
-cd backend
+git clone https://github.com/uppadashajini-art/autoguard-ai.git
 ```
 
-### Step 2: Create Virtual Environment
+### Step 2: Open the Backend Folder
+
+```bash
+cd autoguard-ai/backend
+```
+
+### Step 3: Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### Step 3: Activate Virtual Environment
+### Step 4: Activate the Virtual Environment
 
-For Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 .\venv\Scripts\Activate
 ```
 
-### Step 4: Install Dependencies
+### Step 5: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Environment Configuration
+## 🔑 Environment Configuration
 
-### Step 5: Configure API Key
-
-Create a `.env` file in the backend folder.
+Create a `.env` file inside the backend folder.
 
 Add your Google Gemini API key:
 
@@ -103,40 +105,52 @@ Add your Google Gemini API key:
 GOOGLE_API_KEY=your_api_key_here
 ```
 
-Keep your API key private. Never upload `.env` to GitHub.
+**Important:** Keep your API key private. Never upload your `.env` file to GitHub.
 
-## Run the Application
+## ▶️ Run the Application
 
-### Step 6: Start FastAPI Server
+Start the FastAPI development server:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-### Step 7: Open API Documentation
-
-Visit:
+Open the API documentation in your browser:
 
 http://127.0.0.1:8000/docs
 
-## Testing
+## 🧪 Testing
 
-### Step 8: Run All Tests
+Run all automated tests:
 
 ```bash
 pytest -v
 ```
 
-## Author
+The test suite covers:
+
+- API functionality
+- Automation risk assessment
+- AI service behavior
+- Fallback functionality
+- Input validation
+- Security checks
+- Technology comparison schemas
+- Integration testing
+
+## 🎯 Project Objective
+
+The main objective of AutoGuard AI is to make automation safer and more responsible by identifying potential risks, evaluating criticality, and recommending appropriate human supervision.
+
+## 👩‍💻 Author
 
 **Shajini Uppada**
 
 GitHub: https://github.com/uppadashajini-art
 
-## Project Objective
-
-To make automation safer through intelligent risk assessment, responsible AI usage, and human supervision.
+Project Repository: https://github.com/uppadashajini-art/autoguard-ai
 
 ---
 
-**AutoGuard AI – Building Safer and Smarter Automation.**
+### 🛡️ AutoGuard AI
+**Building Safer and Smarter Automation.**
