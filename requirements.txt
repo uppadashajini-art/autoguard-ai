@@ -1,8 +1,5 @@
-fastapi[standard]
-uvicorn[standard]
-langchain
-langchain-google-genai
-pydantic
-python-dotenv
-pytest
-httpx
+fastapi[standard]==0.165.0
+langchain==1.5.2
+langchain-google-genai==4.5.3
+pydantic==2.14.4
+python-dotenv==1.2.4

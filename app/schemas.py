@@ -1,81 +1,156 @@
 
-from pydantic import BaseModel, Field
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class TaskAnalysis(BaseModel):
+# Reusable validation types
 
-    feasibility: str
+InputText = Annotated[
+    str,
+    Field(min_length=3, max_length=1000)
+]
 
-    pros: list[str] = Field(
-        min_length=5,
-        max_length=5,
-        description="Exactly five advantages"
+OutputText = Annotated[
+    str,
+    Field(min_length=3, max_length=2000)
+]
+
+ListItem = Annotated[
+    str,
+    Field(min_length=3, max_length=500)
+]
+
+CriticalityLevel = Literal["LOW", "MEDIUM", "HIGH"]
+
+AnalysisSource = Literal["gemini", "rule_based"]
+
+
+# Common schema configuration
+
+class BaseSchema(BaseModel):
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+        validate_default=True
     )
 
-    cons: list[str] = Field(
+
+# Task analysis response
+
+class TaskAnalysis(BaseSchema):
+
+    feasibility: OutputText
+
+    pros: list[ListItem] = Field(
         min_length=5,
-        max_length=5,
-        description="Exactly five disadvantages"
+        max_length=5
     )
 
-    risks: list[str] = Field(
+    cons: list[ListItem] = Field(
         min_length=5,
-        max_length=5,
-        description="Exactly five potential risks"
+        max_length=5
     )
 
-    mitigations: list[str] = Field(
+    risks: list[ListItem] = Field(
         min_length=5,
-        max_length=5,
-        description="Exactly five risk mitigation strategies"
+        max_length=5
     )
 
-    human_oversight: str
+    mitigations: list[ListItem] = Field(
+        min_length=5,
+        max_length=5
+    )
+
+    human_oversight: OutputText
 
 
-class AnalysisRequest(BaseModel):
-    task: str = Field(min_length=5, max_length=1000)
-    domain: str = Field(min_length=2, max_length=100)
-    technology: str = Field(default="AI", max_length=50)
+# Analysis request
+
+class AnalysisRequest(BaseSchema):
+
+    task: InputText
+
+    domain: Annotated[
+        str,
+        Field(min_length=2, max_length=100)
+    ]
+
+    technology: Annotated[
+        str,
+        Field(min_length=2, max_length=50)
+    ] = "AI"
 
 
-class AnalysisResponse(BaseModel):
-    criticality: str
+# Analysis API response
+
+class AnalysisResponse(BaseSchema):
+
+    criticality: CriticalityLevel
+
     human_approval: bool
-    automation_level: str
+
+    automation_level: Annotated[
+        str,
+        Field(min_length=3, max_length=100)
+    ]
+
     recommendation: TaskAnalysis
-class TechnologyComparisonRequest(BaseModel):
-    task: str = Field(
-        min_length=5,
-        max_length=1000
-    )
+
+    # Metadata describing the result source
+
+    analysis_source: AnalysisSource = "gemini"
+
+    fallback_used: bool = False
 
 
-class ComparisonPoint(BaseModel):
-    dimension: str
-    ai: str
-    quantum: str
-    practical_verdict: str
+# Technology comparison request
+
+class TechnologyComparisonRequest(BaseSchema):
+
+    task: InputText
 
 
-class CriticalityComparison(BaseModel):
+# Individual comparison point
 
-    feasibility: str
+class ComparisonPoint(BaseSchema):
+
+    dimension: Annotated[
+        str,
+        Field(min_length=3, max_length=150)
+    ]
+
+    ai: OutputText
+
+    quantum: OutputText
+
+    practical_verdict: OutputText
+
+
+# Individual criticality comparison
+
+class CriticalityComparison(BaseSchema):
+
+    feasibility: OutputText
 
     comparisons: list[ComparisonPoint] = Field(
         min_length=5,
         max_length=5
     )
 
-    risks: list[str] = Field(
+    risks: list[ListItem] = Field(
         min_length=5,
         max_length=5
     )
 
-    recommendation: str
+    recommendation: OutputText
 
 
-class TechnologyComparisonResponse(BaseModel):
+# AI-generated comparison content.
+# This schema is used by Gemini.
+
+class TechnologyComparisonContent(BaseSchema):
 
     low_criticality: CriticalityComparison
 
@@ -83,4 +158,16 @@ class TechnologyComparisonResponse(BaseModel):
 
     high_criticality: CriticalityComparison
 
-    overall_conclusion: str
+    overall_conclusion: OutputText
+
+
+# Complete API response.
+# Metadata is added by our backend, not Gemini.
+
+class TechnologyComparisonResponse(
+    TechnologyComparisonContent
+):
+
+    analysis_source: AnalysisSource = "gemini"
+
+    fallback_used: bool = False
